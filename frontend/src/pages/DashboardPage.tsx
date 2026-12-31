@@ -67,6 +67,7 @@ function DashboardPage({
   viewState: suppliedViewState,
 }: DashboardPageProps) {
   const [viewState, setViewState] = useState<DashboardViewState>(suppliedViewState ?? { status: 'loading' })
+  const [reloadKey, setReloadKey] = useState(0)
   const { account } = useAuth()
   useEffect(() => {
     let active = true
@@ -96,12 +97,16 @@ function DashboardPage({
         }
         if (active) setViewState({ status: 'ready', data })
       } catch (error) {
-        if (active) setViewState({ status: 'error', message: error instanceof ApiError ? error.message : 'Could not reach the service.' })
+        if (active) setViewState({
+          status: 'error',
+          message: error instanceof ApiError ? error.message : 'Could not reach the service.',
+          onRetry: () => setReloadKey((current) => current + 1),
+        })
       }
     }
     void load()
     return () => { active = false }
-  }, [])
+  }, [reloadKey])
 
   return (
     <div className="space-y-6 sm:space-y-8">

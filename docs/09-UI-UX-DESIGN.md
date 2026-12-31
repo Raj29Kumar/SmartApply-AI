@@ -4,7 +4,21 @@
 
 Design a calm, professional workspace that helps an individual job seeker move from a resume to role-specific preparation and application tracking. Prioritize legibility, predictable navigation, accessible forms, clear AI limitations, and useful recovery from upload or provider errors.
 
-The interface follows the target Next.js App Router, React, and TypeScript frontend. A chart library may be selected during implementation for the dashboard status summary, with an accessible text equivalent. This plan does not add product scope: no reminders, OCR, scraping, auto-apply, multiple resumes, advanced interview coaching, answer scoring, calendar, team, or advanced analytics.
+The interface follows the React, Vite, TypeScript, and Tailwind CSS frontend. A chart library may be selected during implementation for the dashboard status summary, with an accessible text equivalent. This plan does not add product scope: no reminders, OCR, scraping, auto-apply, multiple resumes, advanced interview coaching, answer scoring, calendar, team, or advanced analytics.
+
+### Phase 2A design checklist
+
+| Page | Main job | Design section |
+|---|---|---|
+| Login and Register | Safe account entry with accurate beta/privacy expectations | 3.1–3.2 |
+| Dashboard | Explain progress and one useful next action | 3.3 |
+| Resume | Upload, replace, review analysis, or delete one PDF | 3.4–3.5 |
+| Jobs and Applications | Save roles separately from roles the user has applied to | 3.6 and 3.9 |
+| Job Match | Compare current resume and role; show advisory strengths/gaps/suggestions | 3.7 |
+| Interview Preparation | Generate and replace role-specific practice questions | 3.8 |
+| Profile and Settings | Explain privacy, logout, and account deletion | 3.10 |
+
+Design sign-off rules: every page has a primary action, mobile layout, keyboard path, and loading/empty/error/success states. AI pages also have stale-state handling and an advisory notice. No page suggests that the app submits applications or sends reminders.
 
 ## 2. Information architecture and navigation
 

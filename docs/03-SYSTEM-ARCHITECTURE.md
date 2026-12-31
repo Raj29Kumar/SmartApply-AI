@@ -2,11 +2,11 @@
 
 ## Architecture decision
 
-Use one repository and a modular monolith with three runtime parts: a Next.js App Router frontend in TypeScript, a Python FastAPI JSON API, and MySQL. Next.js renders the web experience and calls FastAPI; FastAPI owns auth, validation, business rules, AI provider calls, private file operations, and persistence. MySQL is the system of record. Resume originals live in a private storage boundary outside public assets.
+Use one repository and a modular monolith with three runtime parts: a React/Vite frontend in TypeScript, a Python FastAPI JSON API, and MySQL. The Vite single-page app calls FastAPI; FastAPI owns auth, validation, business rules, AI provider calls, private file operations, and persistence. MySQL is the system of record. Resume originals live in a private storage boundary outside public assets.
 
 ```mermaid
 flowchart LR
-  User[Job seeker] --> Web[Next.js App Router / React / TypeScript]
+  User[Job seeker] --> Web[React + Vite + TypeScript]
   Web -->|HTTPS JSON; HttpOnly session + CSRF| API[FastAPI modular monolith]
   API --> Auth[Auth and ownership]
   API --> Domain[Resume, jobs, applications, dashboard]
@@ -18,7 +18,7 @@ flowchart LR
 
 ## Responsibilities
 
-- **Next.js web:** pages/layouts, accessible forms and states, route experience, API client, and presentation only. Do not put provider keys or private business rules in browser code.
+- **Web:** React routes/components, accessible forms and states, API client, and presentation only. Vite proxies `/api` to FastAPI in local development; do not put provider keys or private business rules in browser code.
 - **FastAPI boundary:** versioned REST API, session verification, CSRF/origin checks, Pydantic validation, request/upload limits, safe errors, and rate limiting.
 - **Auth module:** registration, login/logout, session issue/validation, and account deletion state.
 - **Resume module:** PDF validation, text extraction, private storage lifecycle, analysis requests, and source-version invalidation.
@@ -29,10 +29,8 @@ flowchart LR
 ## Repository layout target
 
 ```text
-web/                      Next.js App Router + TypeScript
-  app/                    routes and layouts
-  components/             shared accessible UI
-  lib/                    API client and DTOs
+frontend/                 React + Vite + TypeScript + Tailwind CSS
+  src/                    routes, pages, components, API client
 api/                      Python/FastAPI
   app/api/                versioned routers
   app/core/               settings, security, errors
@@ -45,7 +43,7 @@ api/                      Python/FastAPI
 docs/                     product, design, security, evidence
 ```
 
-The existing `frontend/` and `backend/` are the legacy implementation baseline. The new `web/` and `api/` directories hold the target stack during migration. Keep the legacy code until feature parity is reviewed; do not maintain two competing production APIs after cutover.
+The existing `frontend/` is the React/Vite starting point and `backend/` is the legacy Express/Mongo API. `api/` is the target FastAPI service. Migrate the API in slices and retire the legacy service only after the target slices reach parity; do not maintain two competing production APIs after cutover.
 
 ## API contract
 
@@ -57,7 +55,7 @@ Success envelope: `{ "data": ..., "meta": { "requestId": "..." } }`. Error envel
 
 - Use an opaque random session identifier in a `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, no-Domain cookie; store only a hash of the session token with expiry/revocation metadata. Session duration and production domain must be configured before release.
 - For cookie-authenticated state changes require a signed or session-bound CSRF token echoed in a request header, and validate the exact configured `Origin`. SameSite is defense in depth.
-- Next.js may use a same-origin rewrite/proxy to FastAPI for local/deployment ergonomics; it must not weaken API auth or turn private routes into publicly cached content.
+- Vite may proxy `/api` to FastAPI locally; deployment may use a same-origin reverse proxy. Neither may weaken API auth or expose private routes to public caches.
 - Passwords use a maintained password-hashing scheme (Argon2id preferred; bcrypt acceptable with appropriate work factor). Generic login errors avoid account enumeration.
 - No password reset or email verification is promised in beta.
 

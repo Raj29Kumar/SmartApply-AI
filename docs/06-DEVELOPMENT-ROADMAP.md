@@ -1,97 +1,74 @@
-# SmartApply AI — Step-by-Step Delivery Plan
+# SmartApply AI — Agreed Project Phases
 
-The work proceeds in order. A stage is complete only when its listed artifacts exist and the evidence pack records real outcomes. Do not move forward by describing unimplemented work as finished.
+Follow these phases in this order. Mark a phase complete only when its listed work and acceptance evidence exist. Codex challenge lifecycle mapping is at the end.
 
-## Stage 1 — Understand and document
+## Phase 1 — Documentation (complete)
 
-**Goal:** settle the product boundary and target stack before changing code.
+- Product problem, target user, feature scope and explicit limitations.
+- Detailed user journey, functional requirements, AI behavior and release acceptance.
+- React/Vite + TypeScript + Tailwind, FastAPI/Python, MySQL architecture and API contract.
+- MySQL entities, ownership, status transitions, source freshness, deletion and migration rules.
+- Security/privacy controls, decisions, UI states and staged delivery plan.
 
-1. Confirm users/problem and product principles (`01-PROBLEM-STATEMENT.md`).
-2. Define features, non-features, acceptance criteria, AI policy, and full user journey (`02-PRD.md`, `05-USER-FLOWS.md`).
-3. Define Next.js/React + TypeScript, FastAPI/Python, MySQL, private file boundary, API contract, and repository structure (`03-SYSTEM-ARCHITECTURE.md`).
-4. Define entities, indexes, ownership, statuses, source versions, deletion rules, and migration approach (`04-DATABASE-DESIGN.md`).
-5. Define threat controls, operational limits, and user-facing limitations (`07-RISKS-AND-SECURITY.md`).
-6. Record unresolved hosting/provider/legal/retention/budget decisions (`DECISIONS.md`).
-7. Keep stage work and actual evidence commands in `CODEX-EVIDENCE-PACK.md`.
+**Exit:** `docs/01`–`09`, `DECISIONS.md`, `AGENTS.md`, README and evidence pack agree on product and stack. **Complete.**
 
-**Exit:** docs agree on product behavior and stack; no unresolved requirement contradiction blocks implementation. This stage is the current focus.
+## Phase 2A — UI/UX design
 
-## Stage 2 — Foundation and local environment
+Design before implementation: dashboard, Login, Register, Resume, Saved Jobs/Application Tracking, Job Match, Interview Preparation, and Settings/Deletion. Specify information hierarchy, desktop/mobile behavior, empty/loading/error/success states, form validation, accessible labels/focus, AI freshness notices, and the distinction between saved job and applied application.
 
-1. Preserve current repo history and user changes; inspect working tree before edits.
-2. Prepare `web/` Next.js App Router + React + TypeScript and `api/` FastAPI backend layout.
-3. Add separate environment examples, Docker Compose MySQL, API health endpoint, and local run instructions.
-4. Add Pydantic settings, SQLAlchemy engine/session, Alembic baseline, request IDs, CORS allowlist, and consistent error envelope.
-5. Add a minimal frontend shell and API client with loading/error states.
+**Exit:** `docs/09-UI-UX-DESIGN.md` describes each requested page, navigation, reusable components, visual system, responsive behavior and accessibility rules. **Complete.**
 
-**Exit:** web and API start locally; API health works; migration can initialize an empty MySQL DB; no secrets are committed.
+## Phase 2B — Frontend development (React + Vite + TypeScript + Tailwind)
 
-## Stage 3 — Authentication and private workspace shell
+1. Keep the existing Vite project; align its shell and navigation with the approved design.
+2. Build Login and Register with beta account-recovery and AI privacy disclosures.
+3. Build Dashboard, Resume upload/manage, Saved Jobs, Job/Application tracking, Match, Interview Prep, and Settings pages.
+4. Keep API access behind typed `apiRequest` contracts. Phase 3 replaces the old API implementation while preserving the page contract.
+5. Implement responsive layout and explicit loading, empty, validation, error, stale, and success states.
+6. Run the frontend production build and record actual output.
 
-1. Implement registration, login, logout, session storage/revocation, password hashing, CSRF and Origin checks.
-2. Add protected Next.js workspace and account context.
-3. Add account settings disclosure for beta recovery limitations and AI data handling.
-4. Add owner-scoped dependency/repository pattern and not-found behavior.
+**Exit:** all designed pages are navigable, accessible and responsive; the production frontend build succeeds. **Complete:** the current Vite implementation covers all listed pages and `npm run build` passed after the current UI fix.
 
-**Exit:** unauthenticated API access is denied; successful login persists only through secure cookie; logout revokes session; state changes reject missing CSRF/origin; user A cannot read user B records.
+## Phase 3 — Backend development (Python + FastAPI + MySQL)
 
-## Stage 4 — Resume vertical slice
+1. Finalize local environment, MySQL Compose service, SQLAlchemy, Alembic and health endpoint.
+2. Implement registration/login/logout, hashed passwords, revocable opaque sessions, HttpOnly cookie, CSRF/Origin checks and owner dependency.
+3. Add MySQL migrations/models for users, sessions, resume metadata, jobs and applications.
+4. Implement private PDF upload/extraction/deletion with 5 MB and content validation.
+5. Implement owner-scoped job CRUD, explicit application creation, status graph, notes/dates and dashboard aggregation.
+6. Return stable response/error envelopes, safe not-found semantics and request IDs.
 
-1. Add resume schema/migration and private-storage adapter.
-2. Enforce single PDF, 5 MB max, MIME/extension/signature, extraction, empty-text and error paths.
-3. Build upload/replace/delete UX and file state.
-4. Add optional AI adapter contract and resume analysis only after server configuration and data terms are decided.
-5. Add freshness metadata and stale handling.
+**Exit:** CRUD/auth works against MySQL; user isolation, CSRF, upload constraints, application transitions and deletion paths are verified by focused tests. Keep provider calls disabled for this phase.
 
-**Exit:** valid resume persists privately; invalid cases return safe errors; AI off does not break upload; replacement invalidates prior analysis.
+## Phase 4 — AI integration
 
-## Stage 5 — Jobs, applications, dashboard
+1. Resolve provider/model, provider data terms, retention, global budget and deployment constraints in `DECISIONS.md`.
+2. Add a server-only provider adapter for resume analysis, job match and interview question generation.
+3. Validate structured output; bound inputs and outputs; include prompt-injection defenses and safe retry/rate limits.
+4. Persist provider/model/timestamp and resume/job source versions; mark stale results and replace regenerated questions.
+5. Integrate UI progress/failure/retry and AI advisory disclosures. Keep all core CRUD usable when AI is off.
 
-1. Add jobs migration and owner-scoped manual CRUD.
-2. Build accessible job form/list/detail and empty/error/loading states.
-3. Implement explicit application creation after user applies; status transition validation and immutable applied date.
-4. Add notes/date-only next action and dashboard aggregates.
+**Exit:** all three operations work with configured provider or show truthful unavailable/failure states; output is never fabricated or presented as hiring decision.
 
-**Exit:** saving a job alone creates no application; owner isolation is enforced; status graph is enforced; counts derive from current user data; no reminders are implied.
+## Phase 5 — Testing and deployment
 
-## Stage 6 — AI match and interview practice
+1. Run frontend build, Python compile/lint, focused unit/integration tests and MySQL migration checks.
+2. Verify auth/CSRF, cross-account IDs, upload boundaries, application transitions, AI invalid/failure/stale paths, deletion, responsive and keyboard flows.
+3. Run dependency and secret scans; fix release blockers and record actual outcomes.
+4. Select host/region, MySQL, private file storage, secret management, backups, retention and cost in `DECISIONS.md`.
+5. Deploy a staging release, run health/smoke and backup restore checks, document rollback, then produce a live URL or runnable release.
 
-1. Decide provider/model/retention and global budget before enabling provider access.
-2. Implement typed match operation and output validation.
-3. Implement typed interview question generation and regeneration replacement.
-4. Add bounded retry, per-user and global limits, source-version currentness, and safe failure UX.
+**Exit:** reproducible test evidence and runnable release are available. Deployment and security claims must identify the environment where verified.
 
-**Exit:** output is advisory and current only for exact source versions; invalid/provider failures persist no fabricated output; core CRUD works with AI disabled.
+## Challenge lifecycle evidence mapping
 
-## Stage 7 — Review, hardening, and documentation
-
-1. Review authorization/IDOR, input limits, uploads, cookies/CSRF, error/log redaction, and dependency configuration.
-2. Add or complete focused unit/integration tests and frontend build checks.
-3. Review keyboard flow, screen-reader names/status, mobile layouts, empty/loading/error states.
-4. Review account/resume deletion idempotency and backup/retention text.
-5. Update README and evidence pack with exact commands and observed outcomes.
-
-**Exit:** release blockers have evidence; known gaps remain stated rather than hidden.
-
-## Stage 8 — Ship and automate
-
-1. Select hosting, region, MySQL, private file storage, secrets, backups, and budget.
-2. Configure CI for frontend build, Python checks/tests, migration validation, and secret scanning.
-3. Deploy staging with TLS; run smoke checks and restore rehearsal.
-4. Verify a runnable release/live URL and rollback path.
-5. Publish only after decisions and data-processing requirements are approved.
-
-**Exit:** staged deployment and public runnable release are backed by environment evidence. Do not claim production/deployment success before this stage.
-
-## Challenge evidence mapping
-
-| Challenge stage | Repository evidence |
+| Challenge stage | Project evidence |
 |---|---|
-| Understand | Problem statement, PRD, decisions |
-| Plan | This roadmap and approved acceptance criteria |
-| Build | Source files and meaningful Git commits |
-| Test | Commands, test reports, and real results in evidence pack |
-| Review | Security/accessibility/code review notes and fixes |
-| Document | README, architecture, flows, database and limitations |
-| Ship | Runnable release/deployment URL and smoke evidence |
-| Automate | CI and repeatable migrations/checks; only once implemented |
+| Understand | Problem, PRD, user needs, risks |
+| Plan | This phase plan, architecture, data/flow design |
+| Build | Frontend/API code and meaningful commits |
+| Test | Exact commands, test report and outcomes |
+| Review | Security/accessibility/code review and resulting fixes |
+| Document | README, product/architecture/design docs, evidence pack |
+| Ship | Runnable/live release and smoke/rollback evidence |
+| Automate | CI, migrations, scans and repeatable release checks |

@@ -1,47 +1,52 @@
 # Codex Build Challenge — Evidence Pack
 
-This record separates completed work from planned work. It contains no user resume, credential, token, provider payload, or fabricated telemetry.
+This record separates actual work from planned work. It contains no user resume, credentials, tokens, provider payload, or fabricated telemetry.
 
 ## Project
 
-- Name in repository: SmartApply AI (public title is still open in `DECISIONS.md`).
-- Goal: private job-search workspace; AI guidance is optional and advisory; user submits applications externally.
-- Target stack: Next.js/React/TypeScript, FastAPI/Python, MySQL, SQLAlchemy/Alembic, private resume storage.
+- Repository/project: SmartApply AI.
+- Goal: private job-search workspace; user submits applications externally; AI guidance is optional and advisory.
+- Target stack: React + Vite + TypeScript + Tailwind, FastAPI + Python, MySQL, SQLAlchemy/Alembic, private resume storage.
 
-## Eight-stage lifecycle
+## Agreed phases
 
-| Stage | Evidence | State |
+| Phase | Evidence | State |
 |---|---|---|
-| Understand | `docs/01-PROBLEM-STATEMENT.md`, `docs/02-PRD.md`, `docs/07-RISKS-AND-SECURITY.md` | Product user, problem, scope, exclusions, data risks, and acceptance criteria documented. |
-| Plan | `docs/06-DEVELOPMENT-ROADMAP.md` | Eight sequential delivery stages, per-stage exit criteria, and challenge-stage mapping documented. |
-| Build | Existing `frontend/` and `backend/` | Earlier React/Vite + Express/Mongo implementation exists. Target Next.js/FastAPI/MySQL migration has not started. |
-| Test | Existing historical records below | Earlier stack has historical local build and domain-test results. New-stack checks have not run. |
-| Review | `docs/07-RISKS-AND-SECURITY.md`, repository diff review | Security controls and release verification checklist documented. No external security review claimed. |
-| Document | `docs/01`–`09`, `DECISIONS.md`, `README.md`, this file | Documentation baseline updated for target product and stack. |
-| Ship | Deployment evidence | Not performed. No live URL or runnable release verified. |
-| Automate | CI evidence | Not configured/verified for the target stack. |
+| 1. Documentation | `docs/01`–`09`, `DECISIONS.md`, `AGENTS.md`, README | Complete: product requirements, limits, user flow, data, security and phase plan align. |
+| 2A. UI/UX design | `docs/09-UI-UX-DESIGN.md` | Complete design baseline for Login/Register, Dashboard, Resume, Jobs/Applications, Match, Interview Prep, and Settings. |
+| 2B. Frontend | Existing `frontend/` React/Vite app | Complete UI implementation for all designed pages; production build passed. API replacement remains Phase 3 work. |
+| 3. Backend | `api/` FastAPI foundation | In progress: config, health endpoint, SQLAlchemy session, Alembic baseline and identity/auth draft. MySQL service not available locally. |
+| 4. AI | Provider adapter | Not started; provider/model/data terms/budget remain open. |
+| 5. Test and deploy | CI, test and deployment artifacts | Not started for target stack; no live URL claimed. |
 
-## Historical local checks from the prior implementation
+## Commands actually run in this work
 
-These are previous outcomes recorded before the current documentation and stack migration. They do not verify the target stack:
+| Command | Outcome |
+|---|---|
+| `node --version` | `v24.19.0` |
+| `python --version` | `Python 3.14.7` |
+| `npm run build` from `frontend/` | Passed after dashboard retry-state update; Vite production bundle generated. |
+| `python -m venv api/.venv` and `pip install -r api/requirements.txt` | Installed FastAPI, SQLAlchemy, PyMySQL, Pydantic Settings, Alembic, Uvicorn and dependencies. Later auth added `argon2-cffi`; install/verification remains pending. |
+| `api/.venv/Scripts/python -m compileall -q api/app api/alembic` | Passed before auth additions; rerun after those changes. |
+| `api/.venv/Scripts/alembic -c api/alembic.ini upgrade head --sql` from repo root | Failed because Alembic paths are relative to the `api/` working directory. |
+| `.venv/Scripts/alembic upgrade head --sql` from `api/` | Passed for the initial baseline revision before identity migration was added. Rerun after migration changes. |
+| `.venv/Scripts/python -c "from app.main import app; print(app.title, len(app.routes))"` from `api/` | Passed before auth routes were added. Rerun after migration changes. |
 
-| Date (UTC) | Command | Recorded result |
-|---|---|---|
-| 2026-12-31 | `cd frontend && npm run build` | Passed on prior Vite frontend. |
-| 2026-12-31 | `npm run build:api` | Passed on prior TypeScript API. |
-| 2026-12-31 | `npm run test:api` | Passed: 3 domain tests on prior API. |
-| 2026-12-31 | `git diff --check` | Passed on earlier code changes; not a check of the current documentation diff. |
+## Challenge lifecycle evidence
 
-## Tool/model detail
+| Stage | Evidence/state |
+|---|---|
+| Understand | Problem, audience, product requirements and limitations documented. |
+| Plan | Agreed five-phase sequence plus exit criteria in `docs/06-DEVELOPMENT-ROADMAP.md`. |
+| Build | Existing Vite app; FastAPI foundation being assembled in `api/`. |
+| Test | Target frontend/backend checks not yet complete. Only commands above are claimed. |
+| Review | UI/security requirements documented; implementation review still needed. |
+| Document | Phase 1 and Phase 2A docs complete. |
+| Ship | No deployment or runnable release verified. |
+| Automate | Target-stack CI not configured. |
 
-- The session model and reasoning-effort identifier are not exposed in repository evidence; they are not guessed.
-- Token counts and complete chat transcripts are not available as verified project telemetry; they are not invented.
-- No external AI provider call or deployment is claimed for this documentation stage.
+## Tool/model detail and next evidence
 
-## Next evidence to collect
-
-1. Stage 2: target-stack dependency/version lock, local startup, health endpoint, MySQL migration, and clean build results.
-2. Auth/resume/jobs/application slices: focused tests, ownership/CSRF/upload evidence, and accessible states.
-3. Review: actual code/security/accessibility findings and fixes.
-4. Ship: deployment revision, live/runnable URL, smoke test, backup/restore, and rollback evidence.
-5. Automate: CI run URL/result, migration validation, dependency and secret scan results.
+- Session model/reasoning-effort identifiers and total token counts are not exposed as verified project telemetry and are not guessed.
+- No external AI provider call, MySQL integration, deployment, backup restore, or production security review is claimed.
+- Next: complete Phase 2B page alignment and frontend production build; then install the added Python security dependency, apply identity migration against MySQL, and verify auth/CSRF.

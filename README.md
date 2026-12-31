@@ -4,7 +4,7 @@ SmartApply AI is a private job-search workspace for an individual applicant. It 
 
 ## Target stack
 
-- Web: Next.js App Router, React, TypeScript
+- Web: React, Vite, TypeScript, Tailwind CSS
 - API: Python, FastAPI
 - Database: MySQL with SQLAlchemy and Alembic
 - Resume originals: private storage, outside public web assets
@@ -12,7 +12,7 @@ SmartApply AI is a private job-search workspace for an individual applicant. It 
 
 ## Current implementation status
 
-The existing `frontend/` and `backend/` folders are the earlier React/Vite + Express/TypeScript + MongoDB implementation. The target stack is being added in `web/` and `api/`; migration is in progress. Follow `docs/06-DEVELOPMENT-ROADMAP.md` in order. Stage 1 is documented; Stage 2 is the local foundation.
+The existing `frontend/` is the React/Vite starting point; `backend/` is the earlier Express/Mongo API. The target FastAPI service is in `api/`. Follow `docs/06-DEVELOPMENT-ROADMAP.md` in order: Phase 1 docs, Phase 2A design, Phase 2B frontend, Phase 3 backend, Phase 4 AI, and Phase 5 verification/deployment.
 
 ## Product scope
 
@@ -34,12 +34,12 @@ MVP includes account access, one text-based PDF resume (5 MB maximum), manual jo
 
 ## Local setup
 
-Target-stack local setup (requires Node.js 20.9+, Python 3.10+, and Docker Compose):
+Target-stack local setup (requires Node.js 20+, Python 3.10+, and Docker Compose):
 
 1. Copy `.env.example` to `.env` and keep it local.
 2. Start MySQL with `docker compose up -d mysql`.
 3. In `api/`, create/activate a virtual environment, install `requirements.txt`, then run `alembic upgrade head` and `uvicorn app.main:app --reload --port 8000`.
-4. In `web/`, install dependencies with npm and run `npm run dev`.
+4. In `frontend/`, run `npm install` and `npm run dev`.
 5. Open `http://localhost:3000`; API health is at `http://localhost:8000/api/v1/health`.
 
-The current machine used for this task has no Docker command or target Python packages, so this setup has not yet been run here. Do not deploy the earlier runtime as the target release.
+The current machine used for this task has no Docker command. Python packages can be installed in `api/.venv`; MySQL-backed startup still needs a MySQL service. Do not deploy the earlier runtime as the target release.

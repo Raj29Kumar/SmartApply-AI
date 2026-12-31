@@ -3,10 +3,10 @@
 ## Confirmed for this implementation
 
 - Product remains SmartApply AI: a private, single-user job-search workspace. It does not submit applications automatically.
-- Target architecture is Next.js App Router + React + TypeScript, FastAPI + Python, MySQL, SQLAlchemy/Alembic, and private resume storage.
+- Target architecture is React + Vite + TypeScript + Tailwind CSS, FastAPI + Python, MySQL, SQLAlchemy/Alembic, and private resume storage.
 - Saved jobs and tracked applications remain distinct; the user submits externally and explicitly starts tracking afterward.
 - AI is optional, server-side, advisory, version-tied, and disabled until provider configuration is approved.
-- Documentation is the first delivery stage; runtime migration follows the roadmap one vertical slice at a time.
+- Work follows the agreed order: Phase 1 documentation; Phase 2A UI/UX design; Phase 2B frontend; Phase 3 backend; Phase 4 AI; Phase 5 testing/deployment.
 
 ## Open before AI is enabled
 

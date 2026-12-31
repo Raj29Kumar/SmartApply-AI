@@ -3,7 +3,7 @@
 ## Product and architecture
 
 - Follow the MVP requirements in `docs/02-PRD.md`, architecture in `docs/03-SYSTEM-ARCHITECTURE.md`, data rules in `docs/04-DATABASE-DESIGN.md`, and security controls in `docs/07-RISKS-AND-SECURITY.md`.
-- Keep this a modular monolith: Next.js App Router + React/TypeScript frontend, Python/FastAPI API, MySQL persistence, private resume storage, and a server-only AI provider adapter.
+- Keep this a modular monolith: React/Vite/TypeScript frontend, Python/FastAPI API, MySQL persistence, private resume storage, and a server-only AI provider adapter.
 - Saved jobs and tracked applications are distinct records. Only an explicit user action after applying creates an application.
 - AI output is advisory. Tie it to source versions and never display stale output as current.
 - The MVP does not submit job applications, scrape job boards, or promise employment.
@@ -19,6 +19,6 @@
 ## Implementation and evidence
 
 - Build one reviewable vertical slice at a time and update the evidence pack with commands actually run and outcomes.
-- Run the documented Next.js production build for frontend changes and Python checks/tests for API changes when requested.
+- Run `npm run build` in `frontend` for frontend changes and the documented Python checks for API changes.
 - Do not claim external-service, deployment, security, or end-to-end verification without evidence from that environment.
 - Keep decisions that require hosting, legal, provider-retention, backup, or budget confirmation in `docs/DECISIONS.md`.
