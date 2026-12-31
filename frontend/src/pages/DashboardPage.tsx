@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import AppIcon from '../components/AppIcon'
 import MetricCard from '../components/MetricCard'
 import RecentApplications from '../components/RecentApplications'
 import type { DashboardData } from '../types/dashboard'
-import { mockDashboardData } from '../utils/mockDashboardData'
 import { Link } from 'react-router'
+import { apiRequest, ApiError } from '../services/api'
+import { useAuth } from '../auth/AuthContext'
 
 const StatusOverview = lazy(() => import('../components/StatusOverview'))
 
@@ -63,15 +64,52 @@ function DashboardErrorState({
 }
 
 function DashboardPage({
-  viewState = { status: 'ready', data: mockDashboardData },
+  viewState: suppliedViewState,
 }: DashboardPageProps) {
+  const [viewState, setViewState] = useState<DashboardViewState>(suppliedViewState ?? { status: 'loading' })
+  const { account } = useAuth()
+  useEffect(() => {
+    let active = true
+    async function load() {
+      setViewState({ status: 'loading' })
+      try {
+        const [summary, applications] = await Promise.all([
+          apiRequest<{ savedJobs: number; trackedApplications: number; interviewing: number; offers: number; statusBreakdown: Record<string, number> }>('/dashboard/summary'),
+          apiRequest<Array<{ _id: string; status: string; appliedAt: string; job: { company: string; role: string } | null }>>('/applications'),
+        ])
+        const label = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
+        const color: Record<string, string> = { applied: '#4338ca', interviewing: '#2580c3', offer: '#16845b', rejected: '#c2414d', withdrawn: '#64748b' }
+        const data: DashboardData = {
+          metrics: [
+            { label: 'Saved jobs', value: summary.savedJobs, deltaLabel: 'Roles saved for review', icon: 'briefcase', accentClass: 'bg-indigo-50 text-brand' },
+            { label: 'Tracked applications', value: summary.trackedApplications, deltaLabel: 'Jobs you have applied to', icon: 'calendar', accentClass: 'bg-blue-50 text-info' },
+            { label: 'Interviewing', value: summary.interviewing, deltaLabel: 'Applications in interview stage', icon: 'sparkle', accentClass: 'bg-emerald-50 text-success' },
+            { label: 'Offers', value: summary.offers, deltaLabel: 'Offers recorded', icon: 'close', accentClass: 'bg-rose-50 text-danger' },
+          ],
+          statusBreakdown: Object.entries(summary.statusBreakdown).map(([name, value]) => ({ name: label(name) as DashboardData['statusBreakdown'][number]['name'], value, color: color[name] ?? '#64748b' })),
+          recentApplications: applications.slice(0, 4).flatMap((application) => application.job ? [{
+            id: application._id, role: application.job.role, company: application.job.company,
+            initials: application.job.company.slice(0, 1).toUpperCase(), companyColor: 'bg-indigo-50 text-brand',
+            location: '—', appliedDate: new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(application.appliedAt)),
+            status: label(application.status) as DashboardData['recentApplications'][number]['status'],
+          }] : []),
+        }
+        if (active) setViewState({ status: 'ready', data })
+      } catch (error) {
+        if (active) setViewState({ status: 'error', message: error instanceof ApiError ? error.message : 'Could not reach the service.' })
+      }
+    }
+    void load()
+    return () => { active = false }
+  }, [])
+
   return (
     <div className="space-y-6 sm:space-y-8">
       <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
           <p className="text-sm font-medium text-brand">Your job search, at a glance</p>
           <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-            Welcome back, Alex
+            {account?.displayName ? `Welcome back, ${account.displayName}` : 'Your job search'}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted sm:text-base">
             Keep your search moving. Here’s where your applications stand.

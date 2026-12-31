@@ -17,6 +17,7 @@ const navigationItems: NavigationItem[] = [
   { label: 'Dashboard', to: '/dashboard', icon: 'dashboard' },
   { label: 'Resume', to: '/resume', icon: 'resume' },
   { label: 'Jobs', to: '/jobs', icon: 'jobs' },
+  { label: 'Applications', to: '/applications', icon: 'briefcase' },
   { label: 'Job Matching', to: '/matching', icon: 'matching' },
   { label: 'Interview Preparation', to: '/interview', icon: 'interview' },
   { label: 'Settings', to: '/settings', icon: 'settings' },
@@ -90,10 +91,10 @@ function AppSidebar({ isOpen, onNavigate, onClose }: AppSidebarProps) {
         <div className="border-t border-line p-4">
           <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
             <div className="grid size-9 shrink-0 place-items-center rounded-full bg-indigo-100 text-xs font-semibold text-brand">
-              AS
+              ?
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-ink">Alex Smith</p>
+              <p className="truncate text-sm font-semibold text-ink">Your account</p>
               <p className="truncate text-xs text-muted">Personal workspace</p>
             </div>
             <AppIcon className="ml-auto size-4 text-slate-400" name="more" />

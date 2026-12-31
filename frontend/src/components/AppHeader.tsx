@@ -1,11 +1,14 @@
+import { Link } from 'react-router'
 import AppIcon from './AppIcon'
 
 interface AppHeaderProps {
   title: string
   onMenuClick: () => void
+  onLogout: () => void
+  accountName: string
 }
 
-function AppHeader({ title, onMenuClick }: AppHeaderProps) {
+function AppHeader({ title, onMenuClick, onLogout, accountName }: AppHeaderProps) {
   return (
     <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-line bg-white/95 px-4 backdrop-blur sm:px-7 lg:px-10">
       <div className="flex min-w-0 items-center gap-3">
@@ -25,17 +28,8 @@ function AppHeader({ title, onMenuClick }: AppHeaderProps) {
         </div>
       </div>
       <div className="flex items-center gap-3">
-        <div className="hidden text-right sm:block">
-          <p className="text-sm font-medium text-ink">Alex Smith</p>
-          <p className="text-xs text-muted">Job seeker</p>
-        </div>
-        <div
-          aria-label="Alex Smith"
-          className="grid size-10 place-items-center rounded-full bg-indigo-100 text-xs font-semibold text-brand"
-          role="img"
-        >
-          AS
-        </div>
+        <Link aria-label={`Open settings for ${accountName}`} className="hidden size-10 place-items-center rounded-full bg-indigo-100 text-xs font-semibold text-brand hover:bg-indigo-200 sm:grid" to="/settings"><AppIcon className="size-5" name="settings" /></Link>
+        <button className="min-h-10 rounded-lg px-2 text-xs font-semibold text-muted hover:bg-slate-100 hover:text-ink sm:px-3 sm:text-sm" onClick={onLogout} type="button">Log out</button>
       </div>
     </header>
   )

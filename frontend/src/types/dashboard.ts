@@ -3,6 +3,7 @@ export type ApplicationStatus =
   | 'Interviewing'
   | 'Offer'
   | 'Rejected'
+  | 'Withdrawn'
 
 export interface DashboardMetric {
   label: string
