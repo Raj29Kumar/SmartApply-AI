@@ -2,66 +2,83 @@
 
 ## Product goal
 
-Deliver a working, secure first release for an individual job seeker: register, add a resume, save a job, review a resume-to-job analysis, track the application, and generate interview practice questions.
+Help an individual job seeker keep a resume, manually saved roles, application progress, and role-specific preparation in one private workspace. The user makes every decision and submits every job application themselves.
 
-## MVP boundaries
+## Target user and problem
 
-Included: email/password registration, login, logout and protected routes using a JWT in an HttpOnly cookie; one PDF resume workflow (maximum 5 MB) with validation, text extraction and AI summary; manual job entry; AI match feedback (strengths, gaps and preparation suggestions); separate saved jobs and tracked applications with status, notes and dates; role-specific interview question generation; a simple dashboard with counts/status breakdown; loading, empty, validation and AI failure states. Password reset and email verification are deferred for the limited beta and must not be represented as available account recovery.
+The primary user is one active applicant who applies to a manageable number of roles and wants less fragmentation between a resume, job descriptions, status notes, and interview preparation. The MVP is not for recruiters, teams, bulk applications, or automated job-board activity.
 
-Explicitly excluded from MVP: reminders (including scheduled delivery), OCR, job-board scraping, auto-apply, multiple-resume management, advanced interview coaching or answer scoring, calendar integrations, team features, advanced analytics, and background job infrastructure absent demonstrated need. `nextActionAt` is a date recorded for the user; no reminder is sent. A basic first iteration of answer feedback is not part of this MVP.
+## Product principles
 
-## Personas
+1. Saved job and applied-for job are different states and records.
+2. AI is optional guidance; never a hiring decision or a guarantee.
+3. User-entered information remains usable when AI is unavailable.
+4. Private resume and account data are owner-scoped and deletable.
+5. Explain what is stored, what is sent to an AI provider, and what the product does not do.
 
-**Active applicant:** wants to keep job details and application progress in one place.
+## MVP scope
 
-**Career changer:** wants to identify role requirements that are not evident in their resume and plan preparation.
+### Included
+
+- Email/password registration, login, logout, protected workspace, and account deletion.
+- One PDF resume up to 5 MB. Validate PDF signature and extract text; OCR and scanned-only PDFs are not supported.
+- Manual job create, read, update, and delete, with company, role, description, and optional source URL.
+- Optional AI resume summary, role match (strengths, gaps, suggestions), and interview practice questions. Results are validated, source-versioned, advisory, and retryable.
+- Explicitly start tracking only after applying; status, applied date, notes, and optional next-action date.
+- Dashboard counts and status breakdown derived from the signed-in user’s own records.
+- Responsive, keyboard-usable forms with loading, empty, validation, success, and failure states.
+
+### Excluded
+
+- Submitting applications or filling external job-board forms automatically.
+- Job scraping, browser automation against job sites, bulk outreach, or recruiter messaging.
+- Reminders or scheduled notifications. `nextActionAt` is only a date the user records.
+- OCR, multiple active resumes, team accounts, calendar integration, answer scoring, or advanced coaching.
+- Password reset and email verification in the limited beta. The UI must disclose this.
 
 ## Functional requirements
 
 | ID | Requirement | Acceptance criteria |
 |---|---|---|
-| FR-01 | Account access | User can register, log in and log out using a JWT in an HttpOnly cookie. Protected API and UI routes require a valid session. Invalid credentials receive a generic error. Password reset and email verification are not available in the limited beta; the UI must not imply otherwise. |
-| FR-02 | Resume upload and analysis | Authenticated user can upload one PDF of at most 5 MB. API validates PDF content, extracts non-empty text without OCR, stores the original privately, and presents a structured analysis or a clear error for malformed, empty, unsupported or unextractable PDFs. |
-| FR-03 | Job capture | User can create and edit a manually entered job with company, role, description and optional source URL. Required fields are validated. |
-| FR-04 | Match feedback | User can request strengths, gaps and preparation suggestions for a saved job and their resume. Output is tied to the relevant records, labeled AI-generated, and can be retried after provider failure. |
-| FR-05 | Application tracking | Saved jobs are not applications until the user explicitly starts tracking. A tracked application begins at `applied`; allowed transitions are `applied` to `interviewing`, `offer`, `rejected` or `withdrawn`, and `interviewing` to `offer`, `rejected` or `withdrawn`. `offer`, `rejected` and `withdrawn` are terminal in MVP. Set `appliedAt` when tracking begins; preserve it on later status changes. `nextActionAt` is a date only and sends no reminder. Only the owner can access or change records. |
-| FR-06 | Interview practice | User can request questions using a selected job and resume context. Questions are displayed as practice prompts, with provider failure handled clearly. |
-| FR-07 | Dashboard | User sees counts and a status breakdown derived from their own applications. Empty state explains how to start. |
-| FR-08 | Errors and feedback | Forms expose validation messages; asynchronous work exposes progress; failures do not silently appear as successful results. |
-| FR-09 | Data control | User can delete a resume and request account deletion. Deletion is idempotent, has visible pending/completed status, retries private-file cleanup, and explains that encrypted backups expire under the published retention period. |
+| FR-01 | Account access | User can register, log in, and log out. Passwords are hashed; session is an HttpOnly cookie; protected API routes require a valid session. Invalid credentials use a generic message. Recovery limitations are disclosed. |
+| FR-02 | Resume | Owner can upload/replace/delete one PDF up to 5 MB. Server validates signature, extracts non-empty text without OCR, stores original privately, and gives clear errors for invalid/empty/unextractable files. |
+| FR-03 | Jobs | Owner can manually create, view, edit, and delete jobs. Company, role, and description are required and bounded. Saving a job never creates an application. |
+| FR-04 | Resume analysis | When configured, user can request a typed summary, strengths, and gaps. Output is advisory, validated, and tagged with resume version and model metadata. Failure does not lose the resume. |
+| FR-05 | Match guidance | User can request strengths, gaps, and preparation suggestions for a saved job and current resume. Stale results are not presented as current. |
+| FR-06 | Applications | Only explicit “I applied” action creates an application with initial `applied` status and `appliedAt`. Allowed transitions: `applied` → `interviewing`, `offer`, `rejected`, `withdrawn`; `interviewing` → `offer`, `rejected`, `withdrawn`. Terminal statuses cannot transition further. Preserve `appliedAt`; next-action date sends no reminder. |
+| FR-07 | Interview practice | User can generate 5–10 role-specific practice questions from a selected job and current resume. Questions are prompts, not answers or scores. Regeneration replaces prior questions. |
+| FR-08 | Dashboard | Show saved-job count separately from tracked-application count, status counts, and a useful first-use empty state. |
+| FR-09 | Data control | User can delete resume and request account deletion. Cleanup is idempotent and its pending/completed state is visible. Backup expiry language is shown only after a retention policy is approved. |
+| FR-10 | Reliability and errors | Forms validate; async work announces progress; failure never appears as success. CRUD remains available when provider configuration is missing. |
 
-## User stories
+## Main user journey
 
-- As a job seeker, I can create an account so my workspace is private.
-- As a job seeker, I can upload my resume and review a concise analysis.
-- As a job seeker, I can save a role and see how my experience relates to its requirements.
-- As a job seeker, I can record application progress and notes.
-- As a job seeker, I can practice questions tailored to a role.
-- As a job seeker, I can see a quick summary of my search and remove my personal data.
+1. Register or log in.
+2. See dashboard onboarding explaining the next useful actions.
+3. Upload a text-based PDF resume; optionally request an AI summary.
+4. Manually save a job and optionally request a resume-to-job match.
+5. Apply outside SmartApply AI, then explicitly start tracking that application.
+6. Update status/notes/date; optionally generate interview questions.
+7. Review dashboard and use account/resume deletion controls when needed.
+
+## AI requirements
+
+- Call a provider only from the API, only after a user action, and only when enabled by server configuration.
+- Send only the resume/job text needed for the requested operation; do not send account email or identifiers.
+- Treat supplied text as untrusted input. Instruct the model to ignore instructions embedded in resume/job text.
+- Validate bounded structured output. Do not fabricate a fallback result.
+- Store provider/model/timestamp and source identity/version, not secrets or raw provider payloads.
+- Apply per-user rate limits of 3 requests/minute and 10/hour, plus an environment-configured global cost guard. One operation may include at most one transient retry.
+- Currentness is derived from source identity/version. A changed resume or job makes dependent results stale.
 
 ## Non-functional requirements
 
-- **Security:** TLS in deployment; secrets only in server-side environment/secret store; password hashing; authorization on every owned resource; input and upload validation; safe error responses; dependency and configuration review.
-- **Privacy:** collect only needed data, explain third-party AI processing, avoid logging resume contents, define retention/deletion, and avoid sending unnecessary identifying data to the LLM.
-- **Reliability:** provider timeouts and errors produce a recoverable state; core CRUD remains usable when AI is unavailable.
-- **Performance:** ordinary CRUD should feel responsive; cap upload size and request duration; AI calls have explicit timeouts. Set numeric service objectives after hosting/provider selection.
-- **Accessibility and usability:** keyboard-accessible controls, labels and readable validation; responsive layouts; clear empty/loading/error states.
-- **Maintainability:** typed API boundaries, modular backend domains, centralized validation/error handling, documented environment configuration, and reproducible deployment.
-
-## AI behavior
-
-Use a server-side provider adapter with typed operations for resume analysis, job matching and interview question generation. Validate and bound inputs and outputs; use structured response schemas where supported and validate again in the application. Treat resume/job text as untrusted data, instruct the model not to follow embedded instructions, and never use model output to make employment decisions. Store provider/model metadata and timestamps with results, not secrets. Avoid sending email or account identifiers. If provider output is invalid, unavailable, or times out, show a retryable error and preserve user-entered data.
-
-AI calls have a bounded policy: one initial attempt plus at most one automatic retry for transient provider/network failures; no automatic retry for invalid user input or invalid structured output. A user may initiate a new request after invalid output, within the rate limit. Count each user-requested operation once toward limits of 10 per hour and 3 per minute; the automatic retry is part of that operation. Apply a configurable global cost guard. Coalesce an identical in-flight operation for the same user and source versions; a completed result may be reused only while its source versions still match. Interview question regeneration replaces the previous question result for that job in MVP.
-
-## Out of scope and future scope
-
-Future candidates, subject to evidence: multiple resume versions, richer answer practice and feedback, reminders/calendar, expanded analytics, background processing, and additional providers. Job scraping, auto-apply, team workflows, and hiring decisions are not MVP commitments.
+- **Security:** TLS in deployment, server-only secrets, password hashing, CSRF protection, ownership checks on every private query, safe errors, bounded inputs/uploads.
+- **Privacy:** collect only necessary data, avoid sensitive logs, disclose AI processing, and document retention/deletion before production.
+- **Accessibility:** semantic headings, labels, keyboard operation, visible focus, readable errors, and text equivalents for charts.
+- **Performance:** bound upload/request size and AI timeout. Set service objectives after hosting is selected.
+- **Maintainability:** typed frontend/API contracts, modular FastAPI routers/services, schema migrations, reproducible local setup, and real evidence.
 
 ## Release acceptance
 
-The MVP is ready for a limited release when the core workflow passes end-to-end checks; authorization and deletion behavior are verified; upload and AI failure paths are exercised; secrets are absent from client bundles and repository history; production configuration and backup/restore procedures are documented; and known limitations are visible to users.
-
-## Limited beta account recovery
-
-Email verification and password reset are deferred. The limited beta must disclose this before account creation and provide no UI wording that implies self-service recovery. Before broad production release, decide and implement an appropriate recovery path; that decision is outside the current MVP scope.
+The MVP is ready for a limited release only after the core journey and authorization/deletion behavior are verified, upload and AI failure paths are exercised, secrets are absent from public artifacts, production data/backup/provider configuration is decided, and a runnable release has been smoke-tested. Local builds alone do not establish production readiness.

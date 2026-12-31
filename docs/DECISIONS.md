@@ -1,17 +1,27 @@
-# Decisions and open items
+# Decisions and Open Items
 
-## Working development assumptions
+## Confirmed for this implementation
 
-- The API will use MongoDB and an OpenAI server-side adapter, pending provider/model and data-terms review.
-- Local development may use private filesystem storage outside the frontend static root.
-- OpenAI calls remain disabled unless `OPENAI_API_KEY`, `OPENAI_MODEL`, and `GLOBAL_AI_ENABLED=true` are explicitly supplied.
-- Local AI request limits are currently held in process memory and reset on restart; this is not production-safe for multiple API instances.
-- Production deployment is out of scope until provider, hosting/region, budget, storage, and retention decisions are approved.
+- Product remains SmartApply AI: a private, single-user job-search workspace. It does not submit applications automatically.
+- Target architecture is Next.js App Router + React + TypeScript, FastAPI + Python, MySQL, SQLAlchemy/Alembic, and private resume storage.
+- Saved jobs and tracked applications remain distinct; the user submits externally and explicitly starts tracking afterward.
+- AI is optional, server-side, advisory, version-tied, and disabled until provider configuration is approved.
+- Documentation is the first delivery stage; runtime migration follows the roadmap one vertical slice at a time.
 
-## Required before limited production
+## Open before AI is enabled
 
-- Select an exact OpenAI model and review resume data processing, retention, training, and residency terms.
-- Select hosting region, private object storage, MongoDB hosting, secrets management, and allowed frontend origin.
-- Publish encrypted backup expiry and account-data retention periods; the product must not invent a duration.
-- Set global AI cost guard and operational limits.
-- Confirm jurisdiction-specific privacy/security obligations.
+- Select exact provider and model.
+- Review provider terms for resume/job data use, retention, training, residency and deletion.
+- Set a monetary/global AI cost limit and operational timeout.
+
+## Open before production
+
+- Select hosting vendor/region, MySQL provider, private object storage, and frontend/API topology.
+- Define account data retention, encrypted backup expiry, restore cadence, and deletion language.
+- Confirm applicable privacy/legal requirements and publish privacy terms.
+- Choose production session duration, allowed origins, domain, secret rotation and monitoring.
+- Set service objectives and release/rollback owner.
+
+## Product naming
+
+Repository and docs currently use **SmartApply AI**. Challenge-form title/brand can be changed after the owner confirms the preferred public name; no rename has been applied yet.

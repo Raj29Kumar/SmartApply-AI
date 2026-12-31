@@ -1,46 +1,37 @@
 # SmartApply AI
 
-SmartApply AI is a private job-search workspace for a single applicant. The MVP keeps saved jobs separate from applications and labels generated guidance as fallible.
+SmartApply AI is a private job-search workspace for an individual applicant. It organizes a resume, manually saved roles, application progress, match suggestions, and interview practice. Users apply on employer sites themselves; this product does not scrape job boards or submit applications.
 
-## Stack
+## Target stack
 
-- React, TypeScript, Vite and Tailwind CSS frontend (`frontend/`)
-- Express and TypeScript API (`backend/`)
-- MongoDB through Mongoose
-- PDF-only resume processing with private local storage in development
-- Optional OpenAI server-side adapter for resume analysis, match feedback and interview practice
+- Web: Next.js App Router, React, TypeScript
+- API: Python, FastAPI
+- Database: MySQL with SQLAlchemy and Alembic
+- Resume originals: private storage, outside public web assets
+- Optional AI: server-only provider adapter, disabled until provider/model and data terms are approved
 
-## Run locally
+## Current implementation status
 
-1. Install Node.js 24 or a compatible current Node release.
-2. Start MongoDB. If Docker is available, run `docker compose up -d mongodb`.
-3. Copy `.env.example` to `.env` and set two distinct random secrets, each at least 32 characters. Keep `GLOBAL_AI_ENABLED=false` until provider terms/model are selected and an API key is configured.
-4. In one terminal, run `npm run dev:api` from the repository root.
-5. In another terminal, run `npm run dev` from `frontend/` and open the displayed local URL.
+The existing runtime is still the earlier React/Vite + Express/TypeScript + MongoDB implementation. The target architecture and requirements are documented; migration has not started. Follow `docs/06-DEVELOPMENT-ROADMAP.md` in order. Stage 1 is the documentation baseline; Stage 2 begins the runtime migration.
 
-The Vite dev server proxies `/api` to `http://localhost:4000`. Session cookies use the `Secure` attribute and the `__Host-` prefix; use a browser that treats localhost as a secure context. Do not deploy this development setup as production infrastructure.
+## Product scope
 
-## Checks
+MVP includes account access, one text-based PDF resume (5 MB maximum), manual job capture, separate application tracking, dashboard counts, optional advisory AI match/interview guidance, and deletion controls. Password reset/email verification, OCR, reminders, scraping, and automatic external applications are out of scope.
 
-```powershell
-npm run build:api
-npm run test:api
-cd frontend
-npm run build
-```
+## Project documentation
 
-The API tests cover status transitions and source-version freshness. They do not replace database-backed integration, browser end-to-end, security, upload-fixture, accessibility, or deployment checks.
+- [Problem statement](docs/01-PROBLEM-STATEMENT.md)
+- [Product requirements](docs/02-PRD.md)
+- [System architecture](docs/03-SYSTEM-ARCHITECTURE.md)
+- [Database design](docs/04-DATABASE-DESIGN.md)
+- [User flows](docs/05-USER-FLOWS.md)
+- [Step-by-step roadmap](docs/06-DEVELOPMENT-ROADMAP.md)
+- [Risks and security](docs/07-RISKS-AND-SECURITY.md)
+- [Codex lifecycle workflow](docs/08-CODEX-WORKFLOW.md)
+- [UI/UX design](docs/09-UI-UX-DESIGN.md)
+- [Open decisions](docs/DECISIONS.md)
+- [Evidence pack](docs/CODEX-EVIDENCE-PACK.md)
 
-## API
+## Local setup
 
-All endpoints are under `/api/v1`. JSON success responses use `{ data, meta }`; failures use `{ error }`. The server provides auth, resume, jobs, applications, dashboard summary, AI operations and account deletion routes. See `docs/03-SYSTEM-ARCHITECTURE.md` for the proposed contract.
-
-## Release decisions and limitations
-
-Production hosting/region, MongoDB and private object storage providers, backup expiry, data retention, exact AI model, provider data terms and global cost budget must be selected before release. The current API uses in-process AI rate counters and local private file storage; multi-instance production needs shared durable quota enforcement and managed private storage. AI request coalescing is not yet implemented. The API has not been tested against a live MongoDB, an OpenAI account, browser E2E flows, or a deployed environment.
-
-The account-deletion endpoint retries cleanup when its status is polled; a durable scheduled retry worker and published backup-retention policy remain release work. Email verification, password reset, OCR, reminders, scraping and auto-apply are outside the limited beta.
-
-## Project guidance
-
-See [AGENTS.md](AGENTS.md), [the PRD](docs/02-PRD.md), [the roadmap](docs/06-DEVELOPMENT-ROADMAP.md), [decisions](docs/DECISIONS.md), and [Codex evidence pack](docs/CODEX-EVIDENCE-PACK.md).
+The target-stack setup commands will be added in Stage 2 after Next.js, FastAPI, MySQL, environment templates, and migrations are implemented. Do not use the old runtime as a production deployment.

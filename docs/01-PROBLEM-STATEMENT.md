@@ -34,7 +34,7 @@ The MVP should demonstrate that a user can complete the core workflow without sw
 
 - One developer builds and operates the initial product.
 - Web-first, single-user accounts; no collaboration or organization tenancy.
-- React, TypeScript, Vite, Tailwind CSS, Node.js, Express, MongoDB, JWT, an LLM API, and Recharts are the approved stack.
+- The implementation stack is Next.js App Router, React, TypeScript, Python/FastAPI, and MySQL. SQLAlchemy/Alembic manage relational persistence. Resume originals use a private storage boundary.
 - LLM output can be wrong, incomplete, biased, or inconsistent. The product presents it as suggestions, not fact.
 - Resume files and job-search records are sensitive personal data and require data minimization and deletion controls.
 - Initial launch audience, hosting region, retention period, provider, budget, and legal jurisdiction remain to be selected before production launch.

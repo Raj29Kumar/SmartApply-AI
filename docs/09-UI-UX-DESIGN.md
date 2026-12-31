@@ -4,7 +4,7 @@
 
 Design a calm, professional workspace that helps an individual job seeker move from a resume to role-specific preparation and application tracking. Prioritize legibility, predictable navigation, accessible forms, clear AI limitations, and useful recovery from upload or provider errors.
 
-The interface follows the approved React, Vite, TypeScript and Tailwind CSS frontend architecture. Recharts is used only for the simple dashboard status summary. This plan does not add product scope: no reminders, OCR, scraping, auto-apply, multiple resumes, advanced interview coaching, answer scoring, calendar, team, or advanced analytics.
+The interface follows the target Next.js App Router, React, and TypeScript frontend. A chart library may be selected during implementation for the dashboard status summary, with an accessible text equivalent. This plan does not add product scope: no reminders, OCR, scraping, auto-apply, multiple resumes, advanced interview coaching, answer scoring, calendar, team, or advanced analytics.
 
 ## 2. Information architecture and navigation
 
