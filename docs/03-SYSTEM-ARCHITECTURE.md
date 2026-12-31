@@ -29,11 +29,11 @@ flowchart LR
 ## Repository layout target
 
 ```text
-frontend/                 Next.js App Router + TypeScript
+web/                      Next.js App Router + TypeScript
   app/                    routes and layouts
   components/             shared accessible UI
   lib/                    API client and DTOs
-backend/                  Python/FastAPI
+api/                      Python/FastAPI
   app/api/                versioned routers
   app/core/               settings, security, errors
   app/db/                 SQLAlchemy engine/session/base
@@ -45,7 +45,7 @@ backend/                  Python/FastAPI
 docs/                     product, design, security, evidence
 ```
 
-The existing `frontend/` and `backend/` are the current implementation baseline. During migration, replace runtime files in small slices and keep documentation/evidence aligned; do not maintain two competing production APIs.
+The existing `frontend/` and `backend/` are the legacy implementation baseline. The new `web/` and `api/` directories hold the target stack during migration. Keep the legacy code until feature parity is reviewed; do not maintain two competing production APIs after cutover.
 
 ## API contract
 

@@ -19,7 +19,7 @@ The work proceeds in order. A stage is complete only when its listed artifacts e
 ## Stage 2 — Foundation and local environment
 
 1. Preserve current repo history and user changes; inspect working tree before edits.
-2. Prepare Next.js App Router + React + TypeScript frontend and FastAPI backend layout.
+2. Prepare `web/` Next.js App Router + React + TypeScript and `api/` FastAPI backend layout.
 3. Add separate environment examples, Docker Compose MySQL, API health endpoint, and local run instructions.
 4. Add Pydantic settings, SQLAlchemy engine/session, Alembic baseline, request IDs, CORS allowlist, and consistent error envelope.
 5. Add a minimal frontend shell and API client with loading/error states.
